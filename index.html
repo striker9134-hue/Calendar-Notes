@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendar Notes</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      background: #f5f5f5;
+    }
+    header {
+      background: #1f2937;
+      color: white;
+      padding: 12px;
+      text-align: center;
+      font-size: 18px;
+    }
+    .container {
+      padding: 12px;
+    }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+    }
+    .note {
+      background: white;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    .note-title {
+      font-weight: bold;
+    }
+    .small {
+      font-size: 12px;
+      color: gray;
+    }
+  </style>
+</head>
+<body>
+  <header>📅 Calendar Notes</header>  <div class="container">
+    <label>Select Date</label>
+    <input type="date" id="datePicker" /><h3>Add Note</h3>
+<input type="text" id="titleInput" placeholder="Note title" />
+<textarea id="contentInput" rows="3" placeholder="Write your note..."></textarea>
+<button onclick="addNote()">Add Note</button>
+
+<h3>Notes for Selected Date</h3>
+<div id="notes"></div>
+
+  </div>  <script>
+    const datePicker = document.getElementById('datePicker');
+    const notesDiv = document.getElementById('notes');
+
+    const today = new Date().toISOString().split('T')[0];
+    datePicker.value = today;
+
+    function loadNotes() {
+      notesDiv.innerHTML = '';
+      const allNotes = JSON.parse(localStorage.getItem('calendarNotes') || '[]');
+      const selectedDate = datePicker.value;
+
+      const filtered = allNotes.filter(n => n.createdDate === selectedDate);
+
+      filtered.forEach(note => {
+        const div = document.createElement('div');
+        div.className = 'note';
+
+        div.innerHTML = `
+          <input class="note-title" value="${note.title}" />
+          <textarea rows="3">${note.content}</textarea><div class="small">Created: ${note.createdDate}</div>
+    `;
+
+    const titleInput = div.querySelector('input');
+    const contentInput = div.querySelector('textarea');
+
+    titleInput.oninput = () => updateNote(note.id, titleInput.value, contentInput.value);
+    contentInput.oninput = () => updateNote(note.id, titleInput.value, contentInput.value);
+
+    notesDiv.appendChild(div);
+  });
+}
+
+function addNote() {
+  const title = document.getElementById('titleInput').value;
+  const content = document.getElementById('contentInput').value;
+  if (!title && !content) return;
+
+  const allNotes = JSON.parse(localStorage.getItem('calendarNotes') || '[]');
+
+  allNotes.push({
+    id: crypto.randomUUID(),
+    title,
+    content,
+    createdDate: datePicker.value
+  });
+
+  localStorage.setItem('calendarNotes', JSON.stringify(allNotes));
+
+  document.getElementById('titleInput').value = '';
+  document.getElementById('contentInput').value = '';
+  loadNotes();
+}
+
+function updateNote(id, title, content) {
+  const allNotes = JSON.parse(localStorage.getItem('calendarNotes') || '[]');
+  const index = allNotes.findIndex(n => n.id === id);
+  if (index !== -1) {
+    allNotes[index].title = title;
+    allNotes[index].content = content;
+    localStorage.setItem('calendarNotes', JSON.stringify(allNotes));
+  }
+}
+
+datePicker.onchange = loadNotes;
+loadNotes();
+
+  </script>
+</body>
+</html>
